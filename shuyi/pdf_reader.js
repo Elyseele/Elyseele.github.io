@@ -118,9 +118,13 @@
       };
       updatePage(1);
 
+      // 基础宽度按"容器可用宽度"取（手机上就是屏宽），不再设 420/620 的硬下限，
+      // 否则手机端 zoom 缩到 0.65 仍然超过屏宽、页面横向溢出——这就是"缩放不对"的原因。
+      const ZOOM_MIN = .6, ZOOM_MAX = 3;
+      const fitWidth = () => Math.max(240, viewport.clientWidth - 24);
       const sheetWidth = () => {
-        const minimum = aspect < 1 ? 620 : 420;
-        return Math.round(Math.max(minimum, (viewport.clientWidth - 28) * zoom));
+        const base = Math.min(fitWidth(), 1100);
+        return Math.round(base * zoom);
       };
       const sizeSheets = () => {
         const w = sheetWidth();
@@ -187,8 +191,9 @@
       };
       prev.onclick = () => goToPage(current - 1);
       next.onclick = () => goToPage(current + 1);
+      const clampZoom = v => Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, v));
       const changeZoom = factor => {
-        zoom = Math.max(.65, Math.min(2.4, zoom * factor));
+        zoom = clampZoom(zoom * factor);
         generation++;
         tasks.forEach(t => { try { t.cancel(); } catch (_) {} });
         inFlight.clear();
@@ -199,6 +204,48 @@
       };
       smaller.onclick = () => changeZoom(1 / 1.25);
       larger.onclick = () => changeZoom(1.25);
+
+      // ——— 触屏手势：双指捏合缩放、双击在"适宽"与 2 倍之间切换 ———
+      let pinchStart = 0, pinchZoom = 1, pinching = false, lastTap = 0;
+      const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+      viewport.addEventListener("touchstart", e => {
+        if (e.touches.length === 2) {
+          pinching = true;
+          pinchStart = dist(e.touches);
+          pinchZoom = zoom;
+          e.preventDefault();
+        }
+      }, { passive: false });
+      viewport.addEventListener("touchmove", e => {
+        if (!pinching || e.touches.length !== 2) return;
+        const ratio = dist(e.touches) / (pinchStart || 1);
+        zoom = clampZoom(pinchZoom * ratio);
+        sheets.forEach(s => {
+          const w = sheetWidth();
+          s.style.width = w + "px";
+          s.style.height = Math.round(w * aspect) + "px";
+        });
+        e.preventDefault();
+      }, { passive: false });
+      viewport.addEventListener("touchend", e => {
+        if (!pinching) {
+          if (e.touches.length === 0 && e.changedTouches.length === 1) {
+            const now = Date.now();
+            if (now - lastTap < 320) {
+              zoom = clampZoom(zoom > 1.4 ? 1 : 2);
+              changeZoom(1);
+              lastTap = 0;
+            } else {
+              lastTap = now;
+            }
+          }
+          return;
+        }
+        if (e.touches.length === 0) {
+          pinching = false;
+          changeZoom(1);      // 手势结束后按新 zoom 重新清晰渲染
+        }
+      });
       const onResize = () => {
         clearTimeout(resized);
         resized = setTimeout(() => {

@@ -644,7 +644,8 @@ table.qtable input[type=checkbox] { cursor: pointer; }
 .pdf-bar a { margin-left: auto; font-size: 12px; }
 .pdf-pages { position: relative; height: calc(100vh - 156px); min-height: 470px; overflow: auto; background: #303338; border-radius: 5px; scroll-behavior: auto; }
 .pdf-sheet { position: relative; margin: 14px auto; background: #fff; box-shadow: 0 1px 8px rgba(0,0,0,.3); }
-.pdf-sheet canvas { display: block; }
+.pdf-sheet canvas { display: block; width: 100%; height: auto; }
+.pdf-pages { touch-action: pan-x pan-y; }
 .pdf-load { padding: 50px 16px; color: white; text-align: center; }
 .pdf-file-frame { display: block; width: 100%; height: 100%; border: 0; }
 nav#tree .pdf-chapter, nav#tree .pdf-section { display: flex; align-items: start; width: 100%; gap: 6px; padding: 7px 8px; border: 0; background: none; color: var(--text-2); text-align: left; font: inherit; font-size: 12px; line-height: 1.45; cursor: pointer; }
@@ -654,6 +655,11 @@ nav#tree .pdf-section span { flex: 1; min-width: 0; }
 nav#tree .pdf-section small { flex: none; color: var(--text-2); font-size: 11px; font-variant-numeric: tabular-nums; }
 nav#tree .pdf-chapter:hover, nav#tree .pdf-section:hover, nav#tree .pdf-chapter.on, nav#tree .pdf-section.on { background: var(--accent-soft); color: var(--accent); }
 @media (max-width: 860px) {
-  #doc.pdf-document { padding: 8px 8px 22px; }
-  .pdf-pages { height: calc(100dvh - 190px); min-height: 400px; }
+  #doc.pdf-document { padding: 8px 6px 18px; }
+  .pdf-pages { height: calc(100dvh - 176px); min-height: 360px; touch-action: pan-x pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .pdf-bar { gap: 8px; padding: 4px 0 8px; font-size: 12px; flex-wrap: wrap; }
+  .pdf-bar button { font-size: 22px; padding: 4px 8px; }
+  .pdf-bar a { margin-left: 0; }
+  .pdf-sheet { margin: 10px auto; }
+  .pdf-reader h1 { font-size: 16px !important; }
 }
