@@ -1,5 +1,5 @@
 /* 数一学习台 · 离线缓存（改内容后把 VERSION 加一即可让旧缓存失效） */
-const VERSION = "shuyi-202611291421";
+const VERSION = "shuyi-202611291431";
 const CORE = [
   "./",
   "./index.html",
@@ -46,11 +46,20 @@ self.addEventListener("fetch", e => {
     );
     return;
   }
+  // PDF 走 Range 请求（206 片段），一旦被缓存就会把"半截文件"当成完整文件发回去，
+  // 表现为阅读器一直转圈 / 报 Invalid PDF structure。所以：带 Range 的请求与 pdf/ 目录
+  // 一律直连网络，不进缓存；206 响应也不缓存。
+  const hasRange = req.headers.has("range");
+  const isPdf = /\/pdf\/|\.pdf($|\?)/i.test(new URL(req.url).pathname + new URL(req.url).search);
+  if (hasRange || isPdf) {
+    e.respondWith(fetch(req).catch(() => caches.match(req).then(hit => hit || Response.error())));
+    return;
+  }
   e.respondWith(
     caches.match(req).then(hit => {
       if (hit) return hit;
       return fetch(req).then(res => {
-        if (res.ok) {
+        if (res.ok && res.status === 200) {
           const copy = res.clone();
           caches.open(VERSION).then(c => c.put(req, copy)).catch(() => {});
         }

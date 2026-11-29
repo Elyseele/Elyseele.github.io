@@ -93,7 +93,13 @@
       const inFlight = new Map();
       const tasks = new Map();
       const workerBase = opts.workerBase || "";
-      lib.GlobalWorkerOptions.workerSrc = workerBase + "vendor/pdfjs/pdf.worker.js";
+      // worker 必须与主线程同一个版本号，否则 SW 新旧缓存混用时会出现
+      // "The API version does not match the Worker version" 而整份 PDF 打不开。
+      const ver = (document.currentScript && document.currentScript.src.match(/\?v=([^&]+)/) || [])[1] || "";
+      const suffix = ver ? "?v=" + ver : "";
+      const workerSrc = workerBase + "vendor/pdfjs/pdf.worker.js" + suffix;
+      lib.GlobalWorkerOptions.workerSrc = workerSrc;
+      const docParams = { url: opts.url, disableAutoFetch: false, disableStream: false };
 
       const updatePage = n => {
         n = Math.max(1, Math.min(pageCount, n));
@@ -209,7 +215,7 @@
       };
       window.addEventListener("resize", onResize);
 
-      loading = lib.getDocument({ url: opts.url });
+      loading = lib.getDocument(docParams);
       loading.promise.then(async opened => {
         if (destroyed) return;
         doc = opened;
@@ -236,7 +242,7 @@
         goToPage(pending);
       }).catch(err => {
         if (destroyed) return;
-        message.textContent = "无法在页面内载入 PDF。";
+        message.textContent = "无法在页面内载入 PDF（" + ((err && err.name) || "错误") + "）。可直接打开原文件：";
         const link = open.cloneNode(true);
         message.append(document.createTextNode(" "), link);
         if (opts.onError) opts.onError(err);
