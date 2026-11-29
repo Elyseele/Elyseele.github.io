@@ -310,8 +310,39 @@
     });
   }
 
+  let activePdfReader = null;
+  function renderPdfUnit(u, root) {
+    const pdf = u.pdf;
+    const single = /数一学习台\.html$/.test(decodeURIComponent(location.pathname));
+    const prefix = single ? "app/" : "";
+    const url = prefix + "pdf/" + encodeURIComponent(pdf.file);
+    root.classList.remove("has-rail");
+    root.classList.add("pdf-document");
+    if (!window.PdfReader) {
+      root.innerHTML = '<p class="empty">PDF 阅读器未载入，请在新标签打开原文件。</p>';
+      const link = document.createElement("a");
+      link.href = url;
+      link.textContent = "打开原 PDF";
+      root.append(link);
+      return;
+    }
+    activePdfReader = window.PdfReader.mount(root, pdf, {
+      title: u.title,
+      url: url,
+      workerBase: prefix,
+      onPage: page => {
+        let active = 1;
+        pdf.toc.forEach(item => { if (item.page <= page) active = item.page; });
+        $$("#tree .pdf-section").forEach(row =>
+          row.classList.toggle("on", Number(row.dataset.page) === active));
+      }
+    });
+  }
+
   function renderUnit(u) {
     const root = $("#doc");
+    if (u.pdf) { renderPdfUnit(u, root); return; }
+    root.classList.remove("pdf-document");
     if (u.book !== "ex") {
       /* 知识点：正文 + 右侧"本节目录"栏（窄屏时目录自动回到正文上方） */
       root.innerHTML = "";
@@ -426,12 +457,15 @@
 
   const topicOf = id => TOPICS.find(t => t.id === id);
   const subjectOf = id => (topicOf(id) || {}).subject || "其他";
-  const isDspCourse = id => subjectOf(id) === "819 DSP";
+  const isDspCourse = id => id === "dsp_pdf";
+  const is819 = id => subjectOf(id) === "819";
   const hasInlineExample = u => u && isDspCourse(u.topic) && /^\d+\.\d+\s/.test(u.title);
   const subjectVisits = store.get("subjectVisits", {}) || {};
 
   function syncViewButtons() {
     const inlineExample = isDspCourse(S.topic);
+    const views = $(".views");
+    if (views) views.hidden = is819(S.topic);
     $$(".views button").forEach(b => {
       const view = b.dataset.view;
       b.classList.toggle("on", view === S.view);
@@ -458,7 +492,7 @@
     if (S.unit) saveScroll(S.unit);
     S.topic = t.id;
     S.unit = null;
-    if (isDspCourse(id) || (S.view === "ex" && !t.ex)) S.view = "kp";
+    if (is819(id) || (S.view === "ex" && !t.ex)) S.view = "kp";
     store.set("topic", S.topic);
     store.set("view", S.view);
     drawTopics();
@@ -506,11 +540,46 @@
 
   function drawTree(scrollToCur) {
     const nav = $("#tree");
+    if (S.topic === "dsp_pdf" || S.topic === "sigsys") {
+      nav.innerHTML = "";
+      const filter = $("#treefilter");
+      if (filter) filter.style.display = "none";
+      const progress = $("#progress");
+      if (progress) progress.style.display = "none";
+      flatList().forEach(uid => {
+        const u = D.units[uid];
+        if (!u || !u.pdf) return;
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "pdf-chapter" + (S.unit === uid ? " on" : "");
+        row.textContent = u.title;
+        row.onclick = () => { openUnit(uid, true); closeDrawer(); };
+        nav.append(row);
+        if (S.unit !== uid) return;
+        u.pdf.toc.forEach(item => {
+          const section = document.createElement("button");
+          section.type = "button";
+          section.className = "pdf-section";
+          section.dataset.page = item.page;
+          const label = document.createElement("span");
+          label.textContent = item.title;
+          const num = document.createElement("small");
+          num.textContent = String(item.page);
+          section.append(label, num);
+          section.onclick = () => {
+            if (activePdfReader) activePdfReader.goToPage(item.page);
+            closeDrawer();
+          };
+          nav.append(section);
+        });
+      });
+      return;
+    }
     let list = navList();
     // 知识点视图：按「全部 / 知识点 / 方法与技巧」过滤（单元带 tag=method 的算方法）
     const bar = $("#treefilter");
     if (bar) {
-      const kpView = S.view === "kp";
+      const kpView = S.view === "kp" && !is819(S.topic);
       bar.style.display = kpView ? "" : "none";
       $$("button", bar).forEach(b => b.classList.toggle("on", b.dataset.f === S.tfilter));
       if (kpView && S.tfilter !== "all") {
@@ -682,7 +751,7 @@
     const next = i >= 0 && i < list.length - 1 ? list[i + 1] : null;
     const pb = bar.querySelector('[data-nav="prev"]'), nb = bar.querySelector('[data-nav="next"]');
     pb.disabled = !prev; nb.disabled = !next;
-    const section = isDspCourse(S.topic);
+    const section = is819(S.topic);
     pb.textContent = section ? "‹ 上一节" : "‹ 上一题";
     nb.textContent = section ? "下一节 ›" : "下一题 ›";
     pb.title = prev ? D.units[prev].title : "";
@@ -699,7 +768,7 @@
     const t = $("#topTopic");
     if (!t) return;
     const v = S.view === "kp" ? "知识点" : S.view === "ex" ? "例题" : "总表";
-    t.textContent = (TT[S.topic] || "数一 · 大观") + " · " + v;
+    t.textContent = is819(S.topic) ? ("819 · " + (TT[S.topic] || "")) : ((TT[S.topic] || "数一 · 大观") + " · " + v);
     const sub = $("#brandSub");
     if (sub) sub.textContent = subjectOf(S.topic);
   }
