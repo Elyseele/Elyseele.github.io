@@ -1,5 +1,5 @@
 /* 数一学习台 · 离线缓存（改内容后把 VERSION 加一即可让旧缓存失效） */
-const VERSION = "shuyi-202611291356";
+const VERSION = "shuyi-202611291405";
 const CORE = [
   "./",
   "./index.html",
@@ -7,9 +7,14 @@ const CORE = [
   "./app.js",
   "./data.js",
   "./manifest.json",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
   "./vendor/katex.min.js",
   "./vendor/katex.min.css",
-  "./vendor/marked.min.js"
+  "./vendor/marked.min.js",
+  "./vendor/pdfjs/pdf.js",
+  "./vendor/pdfjs/pdf.worker.js",
+  "./pdf_reader.js"
 ];
 
 self.addEventListener("install", e => {
