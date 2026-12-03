@@ -110,7 +110,15 @@
       let t = 0;
       window.addEventListener("resize", () => {
         clearTimeout(t);
-        t = setTimeout(() => $$(".mth-display, .mth", $("#doc")).forEach(markWide), 160);
+        t = setTimeout(() => {
+          $$(".mth-display, .mth", $("#doc")).forEach(markWide);
+          // 宽度回到桌面时撤销抽屉锁定，防止页面滚动被冻住
+          if (window.innerWidth > 860 && document.body.classList.contains("drawer")) {
+            document.body.classList.remove("drawer");
+            const side = $("#side");
+            if (side) side.removeAttribute("data-open");
+          }
+        }, 160);
       });
     }
   }
@@ -825,6 +833,7 @@
     if (!t) return;
     const v = S.view === "kp" ? "知识点" : S.view === "ex" ? "例题" : "总表";
     t.textContent = is819(S.topic) ? ("819 · " + (TT[S.topic] || "")) : ((TT[S.topic] || "数一 · 大观") + " · " + v);
+    t.setAttribute("title", t.textContent);   // 窄屏被省略时可悬停/长按查看全称
     const sub = $("#brandSub");
     if (sub) sub.textContent = subjectOf(S.topic);
   }
@@ -907,8 +916,9 @@
     drawTopTitle();
 
     const crumbArr = [TT[u.topic] || "全部"].concat(u.crumbs);
+    const crumbTitle = crumbArr.join(" › ");
     $("#crumb").innerHTML =
-      '<span class="crumb-trail">' +
+      '<span class="crumb-trail" title="' + esc(crumbTitle) + '">' +
       crumbArr.map((c, i) => (i === crumbArr.length - 1 ? "<b>" + esc(c) + "</b>" : esc(c))).join(" › ") +
       '</span>' +
       '<button class="btn' + (S.fav[id] ? " on" : "") + '" id="favBtn">' + (S.fav[id] ? "★" : "☆") + "</button>" +

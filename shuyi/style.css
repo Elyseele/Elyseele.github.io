@@ -103,7 +103,7 @@ body {
 .searchbox input:focus { border-color: var(--accent); }
 #clearq { display: none; background: none; border: 0; color: var(--text-2); cursor: pointer; font-size: 16px; padding: 0 2px; }
 
-nav#tree { flex: 1; overflow: auto; padding: 4px 8px 20px; }
+nav#tree { flex: 1; min-height: 0; min-width: 0; overflow: auto; padding: 4px 8px 20px; }
 .node { user-select: none; }
 .row {
   display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 7px;
@@ -112,14 +112,19 @@ nav#tree { flex: 1; overflow: auto; padding: 4px 8px 20px; }
 .row:hover { background: var(--panel-2); }
 .row.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .row .caret { width: 12px; flex: none; color: var(--text-2); font-size: 10px; text-align: center; }
-.row .lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 侧栏标题最多两行，不用省略号把标题吃掉 */
+.row .lbl {
+  flex: 1; min-width: 0; overflow: hidden; white-space: normal; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  line-height: 1.35;
+}
 .row .done { color: var(--ok); font-size: 11px; }
 .row.grp { font-weight: 600; }
 .depth-1 { padding-left: 8px; }
 .depth-2 { padding-left: 22px; }
 .depth-3 { padding-left: 38px; font-size: 13px; }
 
-#results { overflow: auto; padding: 4px 10px 20px; flex: 1; }
+#results { overflow: auto; flex: 1; min-height: 0; min-width: 0; padding: 4px 10px 20px; }
 .hit { padding: 8px 10px; border-radius: 8px; cursor: pointer; margin-bottom: 4px; }
 .hit:hover { background: var(--panel-2); }
 .hit .t { font-size: 13px; font-weight: 600; }
@@ -143,7 +148,7 @@ footer#foot {
 #autoAcc:disabled, #theme:disabled { opacity: .45; cursor: not-allowed; }
 
 /* ---------- 主区 ---------- */
-main { overflow: auto; scroll-behavior: smooth; }
+main { overflow: auto; scroll-behavior: smooth; min-width: 0; min-height: 0; }
 #crumb {
   position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px;
   padding: 12px 34px; font-size: 12.5px; color: var(--text-2);
@@ -153,7 +158,9 @@ main { overflow: auto; scroll-behavior: smooth; }
 #crumb b { color: var(--text); font-weight: 600; }
 #crumb .spacer { flex: 1; }
 #crumb .crumb-trail {
-  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; line-height: 1.35;
 }
 #crumb .btn { flex: none; white-space: nowrap; }
 .btn {
@@ -202,7 +209,7 @@ main { overflow: auto; scroll-behavior: smooth; }
 
 #doc tr:nth-child(even) td { background: color-mix(in srgb, var(--panel-2) 45%, transparent); }
 #doc code { font-family: var(--mono); font-size: .92em; background: var(--panel-2); padding: .1em .35em; border-radius: 4px; }
-#doc pre { background: var(--panel-2); padding: 12px 14px; border-radius: 8px; overflow: auto; }
+#doc pre { background: var(--panel-2); padding: 12px 14px; border-radius: 8px; overflow: auto; min-width: 0; }
 #doc pre code { background: none; padding: 0; }
 #doc hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
 #doc ul, #doc ol { padding-left: 1.4em; }
@@ -276,7 +283,7 @@ table.qtable td.st { width: 62px; text-align: center; }
 table.qtable input[type=checkbox] { cursor: pointer; }
 
 #pager { display: flex; justify-content: space-between; gap: 12px; padding: 0 34px 60px; max-width: 880px; margin: 0 auto; }
-#pager .btn { max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#pager .btn { max-width: 48%; }   /* 断行交给布局护栏，不再用省略号 */
 
 .empty { color: var(--text-2); font-size: 13.5px; padding: 40px 0; text-align: center; }
 
@@ -398,7 +405,7 @@ table.qtable input[type=checkbox] { cursor: pointer; }
 }
 #doc .rel:hover { border-color: var(--accent); background: var(--accent-soft); }
 #doc .rel .rc { font-weight: 700; color: var(--accent); flex: none; }
-#doc .rel .rt { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#doc .rel .rt { color: var(--text-2); }   /* 断行交给布局护栏 */
 #doc .rel.done { opacity: .72; }
 #doc .rel .rok { margin-left: auto; color: var(--ok); font-size: 12px; }
 #doc table.qtable td.kp { color: var(--accent); font-size: 12.5px; white-space: nowrap; }
@@ -552,6 +559,7 @@ table.qtable input[type=checkbox] { cursor: pointer; }
 }
 #doc.has-rail .doc-main { flex: 1 1 auto; min-width: 0; }
 #doc.has-rail .doc-rail {
+  min-width: 0; min-height: 0;
   flex: 0 0 216px; position: sticky; top: 14px;
   max-height: calc(100vh - 96px); overflow: auto;
   padding-top: 26px;
@@ -596,7 +604,8 @@ table.qtable input[type=checkbox] { cursor: pointer; }
   #topbar {
     display: grid; grid-template-columns: 40px 1fr 40px; align-items: center;
     position: fixed; top: 0; left: 0; right: 0; z-index: 30;
-    height: var(--topbar-h); padding: 0 6px;
+    height: calc(var(--topbar-h) + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) 6px 0;
     background: color-mix(in srgb, var(--panel) 92%, transparent);
     backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
   }
@@ -605,7 +614,11 @@ table.qtable input[type=checkbox] { cursor: pointer; }
     display: flex; align-items: center; justify-content: center; gap: 5px;
     font-size: 14px; font-weight: 600; min-width: 0; padding: 0 4px;
   }
-  .topmid span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .topmid span {
+    white-space: normal; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; line-height: 1.2; text-align: left;
+  }
   .topmid i { font-style: normal; font-size: 10px; color: var(--text-2); flex: none; }
 
   /* 抽屉 */
@@ -632,8 +645,9 @@ table.qtable input[type=checkbox] { cursor: pointer; }
   }
   .navbtn {
     background: transparent; border: 0; color: var(--text); cursor: pointer;
-    font-size: 13px; padding: 10px 4px; border-radius: 9px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-size: 13px; padding: 8px 4px; border-radius: 9px; line-height: 1.25;
+    white-space: normal; overflow: visible; text-overflow: clip;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
     -webkit-tap-highlight-color: transparent;
   }
   .navbtn:active { background: var(--panel-2); color: var(--text); }
@@ -655,7 +669,7 @@ table.qtable input[type=checkbox] { cursor: pointer; }
   /* 字号面板：手机从底部弹出，控件样式沿用桌面 */
   #fsheet { align-items: flex-end; padding: 0; }
   .sheet-card {
-    width: 100%; max-height: 90vh; border-radius: 16px 16px 0 0;
+    width: 100%; min-width: 0; max-height: 90vh; border-radius: 16px 16px 0 0;
     padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
   }
 }
@@ -690,4 +704,68 @@ nav#tree .pdf-chapter:hover, nav#tree .pdf-section:hover, nav#tree .pdf-chapter.
   .pdf-bar a { margin-left: 0; }
   .pdf-sheet { margin: 10px auto; }
   .pdf-reader h1 { font-size: 16px !important; }
+}
+
+/* ============================================================
+   布局护栏（防遮挡 / 防截断）
+   规则集：所有滚动容器可收缩、所有文本容器可断行、
+           锚点跳转避让吸顶条、图表与公式不裁切、悬浮件留出安全边。
+   ============================================================ */
+
+/* 1. flex / grid 子项默认可收缩，否则长公式或长标题会把容器撑破 */
+#app, main, #doc, #doc .part, #doc .qa, #doc .qa-body, #doc .qa-part, #doc .qa-head { min-width: 0; }
+#doc h1, #doc h2, #doc h3, #doc h4 { overflow-wrap: anywhere; }
+
+/* 2. 锚点与标题跳转时为吸顶条让位（桌面 #crumb、手机 #topbar） */
+#doc [id], #doc h1, #doc h2, #doc h3, #doc .qa {
+  scroll-margin-top: calc(var(--topbar-h) + 14px);
+}
+@media (min-width: 861px) {
+  #doc [id], #doc h1, #doc h2, #doc h3, #doc .qa { scroll-margin-top: 58px; }
+}
+
+/* 3. 图表不裁切：宽度自适应、高度只受视口约束，永不切掉内容 */
+#doc figure.fig .fig-svg, #doc figure.dsp-fig .fig-svg {
+  display: block; width: 100%; height: auto;
+  max-height: min(78vh, 720px);
+  object-fit: contain; overflow: visible;
+}
+#doc img { max-width: 100%; height: auto; }
+
+/* 4. 文本容器允许断行，不再用省略号吃掉内容 */
+#doc .rel .rt {
+  white-space: normal; overflow: visible; text-overflow: clip;
+  overflow-wrap: anywhere; line-height: 1.35;
+}
+#pager .btn {
+  white-space: normal; overflow: visible; text-overflow: clip;
+  line-height: 1.4; text-align: left; height: auto; min-height: 34px;
+  max-width: 48%;
+}
+#doc .qa-head > h3 { overflow-wrap: anywhere; }
+
+/* 5. 滚动容器固定滚动条槽位，避免滚动条出现时内容被挤动 */
+main, nav#tree, #results, #doc .tblwrap, .mathx, #doc pre {
+  scrollbar-gutter: stable;
+}
+
+/* 6. 悬浮按钮不压住正文最后一行 */
+#doc { padding-bottom: 96px; }
+@media (max-width: 860px) {
+  #doc { padding-bottom: calc(var(--bottombar-h) + 56px + env(safe-area-inset-bottom, 0px)); }
+  /* 抽屉内的分组标题吸顶时也要让开顶部安全区 */
+  #tree .grp.depth-1 { top: 0; }
+}
+
+/* 7. 键盘焦点永不被遮挡：焦点元素滚入视口时留白 */
+:where(a, button, summary, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+  scroll-margin-block: 96px;
+}
+
+/* 8. prefers-reduced-motion：去掉位移动画，保留状态反馈 */
+@media (prefers-reduced-motion: reduce) {
+  main { scroll-behavior: auto; }
+  #side { transition: none; }
+  * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
