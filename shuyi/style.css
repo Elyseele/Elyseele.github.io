@@ -293,6 +293,34 @@ table.qtable input[type=checkbox] { cursor: pointer; }
 }
 
 /* ---------- 折叠：考点细则 / 解析 ---------- */
+/* ===== 题目卡（819 真题/例题）：一题一卡，题干常显，解析与答案默认折叠 ===== */
+#doc .qa {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  padding: 10px 14px 12px;
+  margin: 14px 0 18px;
+  background: var(--panel-2);
+}
+#doc .qa-head > h3 {
+  margin: 0 0 8px;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: .01em;
+}
+#doc .qa-body > :first-child { margin-top: 2px; }
+#doc .qa-body > p { margin: 6px 0; }
+#doc .qa .acc { margin: 8px 0 2px; }
+#doc .qa .acc[data-kind="ans"] > summary { color: var(--ok); }
+#doc .qa-tag {
+  margin-top: 8px; padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  font-size: 12px; color: var(--text-2);
+}
+#doc .qa-tag p { margin: 2px 0; }
+
 #doc details.acc {
   margin: 1.1em 0; border: 1px solid var(--line); border-radius: 10px;
   background: var(--panel); overflow: hidden;

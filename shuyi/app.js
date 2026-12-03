@@ -214,6 +214,61 @@
     return d;
   }
 
+  /* 题目卡：把「### 题号」小节重组为一张卡——题干常显，解析/答案各折一块 */
+  function questionCards(root) {
+    const labels = /^【(题目|解析|答案|考点)】/;
+    const isLabel = el => el.nodeType === 1 && el.tagName === "P" && labels.test(el.textContent.trim());
+    const hs = $$("h3", root).filter(h => h.parentElement === root);
+    hs.forEach(h => {
+      const nodes = [];
+      let n = h.nextSibling;
+      while (n && !(n.nodeType === 1 && /^H[1-3]$/.test(n.tagName))) {
+        nodes.push(n); n = n.nextSibling;
+      }
+      if (!nodes.some(isLabel)) return;
+      const buckets = { q: [], sol: [], ans: [], tag: [] };
+      let mode = "q";
+      nodes.forEach(el => {
+        if (isLabel(el)) {
+          const t = el.textContent;
+          mode = t.indexOf("【题目】") === 0 ? "q"
+               : t.indexOf("【解析】") === 0 ? "sol"
+               : t.indexOf("【答案】") === 0 ? "ans" : "tag";
+          return;
+        }
+        buckets[mode].push(el);
+      });
+      const sec = document.createElement("section");
+      sec.className = "qa";
+      h.parentNode.insertBefore(sec, h);          // 先占住 h 的位置
+      const head = document.createElement("div");
+      head.className = "qa-head";
+      head.appendChild(h);                        // h 移入卡头
+      sec.appendChild(head);
+      const body = document.createElement("div");
+      body.className = "qa-body";
+      buckets.q.forEach(el => body.appendChild(el));
+      sec.appendChild(body);
+      const wrapInto = (list, label, kind) => {
+        if (!list.length) return;
+        const box = document.createElement("div");
+        box.className = "qa-part";
+        list.forEach(el => box.appendChild(el));
+        sec.appendChild(wrapAcc(box, label, kind));
+      };
+      wrapInto(buckets.sol, "展开解析", "sol");
+      wrapInto(buckets.ans, "展开答案", "ans");
+      if (buckets.tag.length) {
+        const tag = document.createElement("div");
+        tag.className = "qa-tag";
+        buckets.tag.forEach(el => tag.appendChild(el));
+        sec.appendChild(tag);
+      }
+      nodes.forEach(el => { if (el.parentNode === root) el.remove(); });   // 清掉遗留的标签段
+      fitMath(sec);
+    });
+  }
+
   function metaOf(md) {
     let src = "";
     const mS = md.match(/^\*来源：(.*?)\*\s*$/m);
@@ -353,6 +408,7 @@
       root.classList.add("has-rail");
       root.append(main, rail);
       render(u.md, main);
+      questionCards(main);
       installUnitLinks(main);
       relatedInto(main, u);
       miniToc(main, rail);
