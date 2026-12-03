@@ -172,8 +172,8 @@ main { overflow: auto; scroll-behavior: smooth; min-width: 0; min-height: 0; }
 
 #doc { max-width: 880px; margin: 0 auto; padding: 26px 34px 90px; }
 #doc h1 { font-size: 26px; line-height: 1.35; margin: .2em 0 .6em; }
-#doc h2 { font-size: 20px; margin: 1.8em 0 .6em; padding-bottom: .3em; border-bottom: 1px solid var(--line); }
-#doc h3 { font-size: 16.5px; margin: 1.5em 0 .5em; }
+#doc h2 { font-size: 19px; margin: 2em 0 .55em; padding: 0; border-bottom: 0; letter-spacing: -.005em; }
+#doc h3 { font-size: 16px; margin: 1.6em 0 .45em; }
 #doc h4 { font-size: 15px; margin: 1.2em 0 .4em; color: var(--text-2); }
 #doc p { margin: .7em 0; line-height: 1.95; }
 #doc li { line-height: 1.9; }
@@ -207,7 +207,7 @@ main { overflow: auto; scroll-behavior: smooth; min-width: 0; min-height: 0; }
   margin-top: 2px; font-size: 12.5px; line-height: 1.6; color: var(--text-2); text-align: center;
 }
 
-#doc tr:nth-child(even) td { background: color-mix(in srgb, var(--panel-2) 45%, transparent); }
+#doc tbody tr { background: none; }   /* 去斑马纹：只留横线 */
 #doc code { font-family: var(--mono); font-size: .92em; background: var(--panel-2); padding: .1em .35em; border-radius: 4px; }
 #doc pre { background: var(--panel-2); padding: 12px 14px; border-radius: 8px; overflow: auto; min-width: 0; }
 #doc pre code { background: none; padding: 0; }
@@ -218,8 +218,8 @@ main { overflow: auto; scroll-behavior: smooth; min-width: 0; min-height: 0; }
 #doc .mth { display: inline-block; }
 #doc .mth-display {
   display: block; width: 100%; box-sizing: border-box;
-  text-align: center; margin: .85em 0; padding: 2px 0 6px 2px;
-  overflow-x: auto; overflow-y: hidden;
+  text-align: center; margin: .9em 0; padding: 4px 2px 6px;
+  overflow-x: auto; overflow-y: auto;   /* 纵向也用 auto：矩阵、大括号不再被切 */
   scrollbar-width: thin;
 }
 /* 正常宽度整体居中；超宽时块从容器左端起算，滚动从首列开始 */
@@ -300,52 +300,50 @@ table.qtable input[type=checkbox] { cursor: pointer; }
 }
 
 /* ---------- 折叠：考点细则 / 解析 ---------- */
-/* ===== 题目卡（819 真题/例题）：一题一卡，题干常显，解析与答案默认折叠 ===== */
+/* ===== 题目卡：只用间距与一条细分隔线区分，不加卡片装饰 ===== */
 #doc .qa {
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--accent);
-  border-radius: 8px;
-  padding: 10px 14px 12px;
-  margin: 14px 0 18px;
-  background: var(--panel-2);
-}
-#doc .qa-head > h3 {
-  margin: 0 0 8px;
   padding: 0;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--accent);
+  margin: 26px 0 30px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  background: none;
+}
+#doc .qa:first-of-type { border-top: 0; padding-top: 0; }
+#doc .qa-head > h3 {
+  margin: 0 0 10px;
+  padding: 0;
+  font-size: 15.5px;
+  font-weight: 650;
+  color: var(--text);
   letter-spacing: .01em;
 }
-#doc .qa-body > :first-child { margin-top: 2px; }
-#doc .qa-body > p { margin: 6px 0; }
-#doc .qa .acc { margin: 8px 0 2px; }
-#doc .qa .acc[data-kind="ans"] > summary { color: var(--ok); }
+#doc .qa-body > p:first-child { margin-top: 0; }
+#doc .qa-body > p { margin: .5em 0; }
 #doc .qa-tag {
-  margin-top: 8px; padding-top: 8px;
-  border-top: 1px dashed var(--line);
-  font-size: 12px; color: var(--text-2);
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-2);
 }
 #doc .qa-tag p { margin: 2px 0; }
 
 #doc details.acc {
-  margin: 1.1em 0; border: 1px solid var(--line); border-radius: 10px;
-  background: var(--panel); overflow: hidden;
+  margin: .9em 0; border: 0; border-radius: 0; background: none;
 }
 #doc details.acc > summary {
-  cursor: pointer; padding: 9px 14px; font-size: 13.5px; font-weight: 600;
-  color: var(--accent); background: var(--panel-2); list-style: none;
-  user-select: none; transition: background .15s;
+  cursor: pointer; padding: 4px 0; font-size: 13px; font-weight: 600;
+  color: var(--accent); background: none; list-style: none;
+  user-select: none; border: 0;
 }
-#doc details.acc > summary:hover { background: var(--accent-soft); }
+#doc details.acc > summary:hover { color: var(--text); }
 #doc details.acc > summary::-webkit-details-marker { display: none; }
 #doc details.acc > summary::marker { content: ""; }
 #doc details.acc > summary::before { content: "▸ "; display: inline-block; transition: transform .15s; }
 #doc details.acc[open] > summary::before { transform: rotate(90deg); }
-#doc details.acc[data-kind="hint"] { border-left: 3px solid var(--warn); }
+
 #doc details.acc[data-kind="hint"] > summary { color: var(--warn); }
-#doc details.acc[data-kind="sol"] { border-left: 3px solid var(--accent); }
-#doc details.acc > .part { padding: 2px 16px 10px; }
+
+#doc details.acc > .part, #doc details.acc > .qa-part { padding: 4px 0 8px 12px; border-left: 1px solid var(--line); margin-left: 2px; }
 #doc details.acc > .part > blockquote { margin: .6em 0 .2em; }
 #doc details.acc > .part > *:first-child { margin-top: .7em; }
 #autoAcc { font-size: 11.5px; padding: 2px 7px; }
@@ -381,29 +379,25 @@ table.qtable input[type=checkbox] { cursor: pointer; }
 }
 #doc .meta .src { font-size: 12px; color: var(--text-2); margin-right: 4px; }
 #doc .chip {
-  font-size: 12px; padding: 3px 9px; border-radius: 99px; cursor: pointer;
-  color: var(--accent); background: var(--accent-soft);
-  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  font-size: 12px; padding: 1px 0; border: 0; border-radius: 0; cursor: pointer;
+  color: var(--accent); background: none; text-decoration: underline;
+  text-decoration-thickness: 1px; text-underline-offset: 2px;
 }
-#doc .chip:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+#doc .chip:hover { color: var(--text); }
 
-#doc .related { margin-top: 34px; padding-top: 18px; border-top: 2px solid var(--line); }
+#doc .related { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--line); }
 #doc .related h3 {
   font-size: 15px; margin: 0 0 10px; color: var(--text-2); font-weight: 600;
   display: flex; align-items: center; gap: 8px;
 }
-#doc .related .cnt {
-  font-size: 11.5px; padding: 1px 8px; border-radius: 99px;
-  background: var(--accent-soft); color: var(--accent);
-}
+#doc .related .cnt { font-size: 11.5px; color: var(--text-2); background: none; padding: 0; }
 #doc .rel-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 #doc .rel {
   display: flex; align-items: baseline; gap: 8px; text-align: left;
-  padding: 8px 12px; border: 1px solid var(--line); border-radius: 9px;
-  background: var(--panel); cursor: pointer; font-size: 13.5px; color: var(--text);
-  transition: .15s;
+  padding: 4px 0; border: 0; border-bottom: 1px solid var(--line);
+  border-radius: 0; background: none; cursor: pointer; font-size: 13.5px; color: var(--text);
 }
-#doc .rel:hover { border-color: var(--accent); background: var(--accent-soft); }
+#doc .rel:hover { color: var(--accent); }
 #doc .rel .rc { font-weight: 700; color: var(--accent); flex: none; }
 #doc .rel .rt { color: var(--text-2); }   /* 断行交给布局护栏 */
 #doc .rel.done { opacity: .72; }
@@ -538,12 +532,9 @@ table.qtable input[type=checkbox] { cursor: pointer; }
 #tree .row .cnt { margin-left: auto; font-size: 11px; color: var(--text-2); flex: none; }
 
 /* 公式：不缩字号，超宽就横向滚动 */
-#doc .mth {
-  display: inline-block; max-width: 100%; vertical-align: bottom;
-  overflow-x: auto; overflow-y: hidden; padding: .26em 0 .18em;   /* 上下留白，防止分式被裁 */
-  scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
-}
-#doc .mth::-webkit-scrollbar { height: 0; }
+/* 行内公式就是行内元素：不做滚动容器，否则 overflow-y:hidden 会把分式上下裁掉 */
+#doc .mth { display: inline; overflow: visible; padding: 0; vertical-align: baseline; }
+#doc .mth .katex { white-space: normal; }
 #doc .mth-display { position: relative; }
 #doc .mth-display.wide::after,
 #doc .mth.wide::after {
@@ -586,13 +577,10 @@ table.qtable input[type=checkbox] { cursor: pointer; }
 #doc a.u-link:hover { border-bottom-style: solid; }
 
 /* 节内小目录 */
-#doc .minitoc {
-  margin: .9em 0 1.2em; border: 1px solid var(--line); border-radius: 10px;
-  background: var(--panel); overflow: hidden;
-}
+#doc .minitoc { margin: .6em 0 1em; border: 0; border-radius: 0; background: none; }
 #doc .minitoc > summary {
-  cursor: pointer; padding: 8px 13px; font-size: 13px; font-weight: 600;
-  color: var(--text-2); background: var(--panel-2); list-style: none;
+  cursor: pointer; padding: 2px 0; font-size: 12.5px; font-weight: 600;
+  color: var(--text-2); background: none; list-style: none;
 }
 #doc .minitoc > summary::-webkit-details-marker { display: none; }
 #doc .minitoc ol { margin: 6px 0 10px; padding-left: 2.1em; font-size: 13.5px; }
