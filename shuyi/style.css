@@ -712,12 +712,9 @@ nav#tree .pdf-chapter:hover, nav#tree .pdf-section:hover, nav#tree .pdf-chapter.
   #doc [id], #doc h1, #doc h2, #doc h3, #doc .qa { scroll-margin-top: 58px; }
 }
 
-/* 3. 图表不裁切：宽度自适应、高度只受视口约束，永不切掉内容 */
-#doc figure.fig .fig-svg, #doc figure.dsp-fig .fig-svg {
-  display: block; width: 100%; height: auto;
-  max-height: min(78vh, 720px);
-  object-fit: contain; overflow: visible;
-}
+/* 3. 图表不裁切：按 viewBox 的宽高比自适应，不设 object-fit（对 <svg> 无效，会让部分引擎高度塌成 0） */
+#doc figure.fig .fig-svg { display: block; width: 100%; height: auto; max-height: 320px; }
+#doc figure.dsp-fig .fig-svg { display: block; width: 100%; height: auto; max-height: none; }
 #doc img { max-width: 100%; height: auto; }
 
 /* 4. 文本容器允许断行，不再用省略号吃掉内容 */
