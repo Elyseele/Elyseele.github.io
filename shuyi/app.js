@@ -224,8 +224,30 @@
 
   /* 题目卡：把「### 题号」小节重组为一张卡——题干常显，解析/答案各折一块 */
   function questionCards(root) {
-    const labels = /^【(题目|解析|答案|考点)】/;
-    const isLabel = el => el.nodeType === 1 && el.tagName === "P" && labels.test(el.textContent.trim());
+    // 两种字段写法都认：**【题目】** 与题库式 - **题干**：
+    const FMAP = { 题目: "q", 题干: "q", 解析: "sol", 答案: "ans", 考点: "tag" };
+    const fieldOf = el => {
+      if (el.nodeType !== 1) return null;
+      const t = el.textContent.trim();
+      let m = /^【(题目|解析|答案|考点)】/.exec(t);
+      if (m) return FMAP[m[1]];
+      if (el.tagName !== "LI" && el.tagName !== "P") return null;
+      m = /^(题干|考点|解析|答案)\s*[：:]/.exec(t);
+      return m ? FMAP[m[1]] : null;
+    };
+    // 字段装在 <ul> 里时先把列表拆开，好按字段搬动
+    $$("ul", root).forEach(ul => {
+      const kids = Array.prototype.slice.call(ul.children);
+      if (!kids.length || !kids.some(li => fieldOf(li))) return;
+      const frag = document.createDocumentFragment();
+      kids.forEach(li => {
+        const p = document.createElement("p");        // li → p，去掉列表圆点
+        p.innerHTML = li.innerHTML;
+        frag.appendChild(p);
+      });
+      ul.parentNode.replaceChild(frag, ul);
+    });
+    const isLabel = el => fieldOf(el) !== null;
     const hs = $$("h3", root).filter(h => h.parentElement === root);
     hs.forEach(h => {
       const nodes = [];
@@ -237,13 +259,8 @@
       const buckets = { q: [], sol: [], ans: [], tag: [] };
       let mode = "q";
       nodes.forEach(el => {
-        if (isLabel(el)) {
-          const t = el.textContent;
-          mode = t.indexOf("【题目】") === 0 ? "q"
-               : t.indexOf("【解析】") === 0 ? "sol"
-               : t.indexOf("【答案】") === 0 ? "ans" : "tag";
-          return;
-        }
+        const f = fieldOf(el);
+        if (f) { mode = f; buckets[mode].push(el); return; }   // 标签自带首行内容，一起收进桶
         buckets[mode].push(el);
       });
       const sec = document.createElement("section");
@@ -256,6 +273,15 @@
       const body = document.createElement("div");
       body.className = "qa-body";
       buckets.q.forEach(el => body.appendChild(el));
+      (function stripStem() {                  // 题干首段去掉「题干：」前缀，与例题卡一致
+        const first = buckets.q.find(el => el.nodeType === 1);
+        if (!first) return;
+        const st = first.querySelector("strong");
+        if (!st || !/^题干$/.test(st.textContent.trim())) return;
+        let n = st.nextSibling;
+        if (n && n.nodeType === 3) n.textContent = n.textContent.replace(/^\s*[：:]\s*/, "");
+        st.remove();
+      })();
       sec.appendChild(body);
       const wrapInto = (list, label, kind) => {
         if (!list.length) return;
