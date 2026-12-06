@@ -302,16 +302,15 @@ table.qtable input[type=checkbox] { cursor: pointer; }
 }
 
 /* ---------- 折叠：考点细则 / 解析 ---------- */
-/* ===== 题目卡：只用间距与一条细分隔线区分，不加卡片装饰 ===== */
+/* ===== 题目卡：每张卡自带边框 ===== */
 #doc .qa {
-  padding: 0;
-  margin: 26px 0 30px;
-  border: 0;
-  border-top: 1px solid var(--line);
-  padding-top: 16px;
-  background: none;
+  margin: 18px 0;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
 }
-#doc .qa:first-of-type { border-top: 0; padding-top: 0; }
+#doc .qa:first-of-type { margin-top: 8px; }
 #doc .qa-head > h3 {
   margin: 0 0 10px;
   padding: 0;
