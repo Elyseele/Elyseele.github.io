@@ -193,6 +193,8 @@ main { overflow: auto; scroll-behavior: smooth; min-width: 0; min-height: 0; }
 
 /* 示意图（内联 SVG，跟随主题色） */
 #doc figure.fig { margin: 1.1em 0; }
+/* 宽推导图：不设 max-height，按容器宽度整幅显示（6.4 的推导链用） */
+#doc figure.fig-wide .fig-svg { max-height: none; }
 #doc figure.fig .fig-svg { display: block; width: 100%; height: auto; max-height: 300px; }
 #doc figure.dsp-fig { margin: 1.1em auto 1.35em; max-width: 520px; }
 #doc figure.dsp-fig .fig-svg { max-height: none; }
