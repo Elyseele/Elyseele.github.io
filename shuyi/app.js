@@ -145,7 +145,7 @@
   /* A. B. C. D. 选项 → 网格 */
   function tidyOpts(root) {
     const kids = Array.prototype.slice.call(root.children);
-    const isOpt = el => el && el.tagName === "P" && /^[A-D][.．、]/.test(el.textContent.trim());
+    const isOpt = el => el && el.tagName === "P" && /^[A-E][.．、]/.test(el.textContent.trim());
     for (let i = 0; i < kids.length; i++) {
       if (!isOpt(kids[i])) continue;
       let j = i;
@@ -160,7 +160,7 @@
       run.forEach(p => {
         const d = document.createElement("div");
         d.className = "opt";
-        d.innerHTML = p.innerHTML.replace(/^(\s*)([A-D])([.．、])/, (m, a, b, c) => a + "<b>" + b + c + "</b>");
+        d.innerHTML = p.innerHTML.replace(/^(\s*)([A-E])([.．、])/, (m, a, b, c) => a + "<b>" + b + c + "</b>");
         box.appendChild(d);
         p.remove();
       });
